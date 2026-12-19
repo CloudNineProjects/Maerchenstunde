@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Timing-Tool</title>
+<style>body{font-family:sans-serif;background:#1a120d;color:#eee;max-width:700px;margin:20px auto;padding:0 12px}button{font-size:18px;padding:14px;margin:6px 4px}textarea{width:100%;height:90px}li{margin:4px 0}li.cur{color:#ffc65a;font-weight:bold}</style></head>
+<body>
+<h2>Timing-Tool</h2>
+<select id="s"></select>
+<audio id="a" controls style="width:100%;margin-top:10px"></audio>
+<div><button id="r">Neu starten</button><button id="n">Nächste Seite beginnt JETZT (Leertaste)</button></div>
+<ol id="l"></ol>
+<p>Fertig? Diese Zeile in die maerchen.json bei der Geschichte einsetzen (alte „starts“-Zeile ersetzen):</p>
+<textarea id="o" readonly></textarea>
+<script>
+let data,story,starts=[0];const a=document.getElementById('a');
+const strip=h=>h.replace(/<[^>]+>/g,' ').trim().slice(0,60);
+function draw(){
+  l.innerHTML=story.pages.map((p,i)=>`<li class="${i==starts.length?'cur':''}">${i<starts.length?starts[i]+' s':'–'} · ${strip(p)}…</li>`).join('');
+  o.value='"starts": ['+starts.join(', ')+'],';
+}
+function load(){story=data.stories[s.value];a.src=story.audio;starts=[0];draw()}
+fetch('maerchen.json').then(r=>r.json()).then(d=>{data=d;s.innerHTML=d.stories.map((x,i)=>`<option value="${i}">${x.title}</option>`).join('');load()});
+s.onchange=load;
+r.onclick=()=>{starts=[0];a.currentTime=0;a.play();draw()};
+n.onclick=()=>{if(starts.length<story.pages.length){starts.push(+a.currentTime.toFixed(1));draw()}};
+document.onkeydown=e=>{if(e.code=='Space'){e.preventDefault();n.click()}};
+</script></body></html>
